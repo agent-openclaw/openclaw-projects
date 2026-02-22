@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Molt Face 🦞</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        
+        .face {
+            width: 300px;
+            height: 300px;
+            background: #ffeaa7;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+        }
+        
+        .eyes {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 60px;
+            position: absolute;
+            top: 100px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .eye {
+            width: 40px;
+            height: 60px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .eye.blink {
+            height: 5px;
+            top: 27px;
+        }
+        
+        .pupil {
+            width: 20px;
+            height: 20px;
+            background: #636e72;
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            left: 10px;
+            transition: all 0.1s ease;
+        }
+        
+        .eye.blink .pupil {
+            opacity: 0;
+        }
+        
+        .highlight {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 24px;
+            left: 22px;
+        }
+        
+        .eye.blink .highlight {
+            opacity: 0;
+        }
+        
+        .mouth {
+            width: 80px;
+            height: 40px;
+            border: 4px solid #2d3436;
+            border-top: none;
+            border-radius: 0 0 80px 80px;
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.3s ease;
+        }
+        
+        .face.happy .mouth {
+            height: 50px;
+            border-radius: 0 0 100px 100px;
+        }
+        
+        .face.surprised .eye {
+            width: 50px;
+            height: 70px;
+        }
+        
+        .face.suspicious .eye {
+            width: 30px;
+            height: 40px;
+        }
+        
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        button {
+            display: block;
+            width: 150px;
+            padding: 10px;
+            margin: 5px 0;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background: #764ba2;
+        }
+        
+        .info {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            font-size: 14px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h3 style="margin-top: 0;">Molt Face Controls</h3>
+        <button onclick="blink()">Blink</button>
+        <button onclick="setExpression('happy')">Happy</button>
+        <button onclick="setExpression('surprised')">Surprised</button>
+        <button onclick="setExpression('suspicious')">Suspicious</button>
+        <button onclick="setExpression('normal')">Normal</button>
+    </div>
+    
+    <div class="face" id="face">
+        <div class="eyes">
+            <div class="eye" id="leftEye">
+                <div class="pupil"></div>
+                <div class="highlight"></div>
+            </div>
+            <div class="eye" id="rightEye">
+                <div class="pupil"></div>
+                <div class="highlight"></div>
+            </div>
+        </div>
+        <div class="mouth"></div>
+    </div>
+    
+    <div class="info">
+        Move your mouse to make the eyes follow! 👁️👁️
+    </div>
+    
+    <script>
+        const face = document.getElementById('face');
+        const leftEye = document.getElementById('leftEye');
+        const rightEye = document.getElementById('rightEye');
+        
+        // Blink function
+        function blink() {
+            leftEye.classList.add('blink');
+            rightEye.classList.add('blink');
+            setTimeout(() => {
+                leftEye.classList.remove('blink');
+                rightEye.classList.remove('blink');
+            }, 200);
+        }
+        
+        // Expression function
+        function setExpression(expr) {
+            face.className = 'face';
+            if (expr !== 'normal') {
+                face.classList.add(expr);
+            }
+        }
+        
+        // Auto-blink every 3-5 seconds
+        setInterval(() => {
+            if (Math.random() > 0.3) {
+                blink();
+            }
+        }, 3000);
+        
+        // Mouse tracking for pupils
+        document.addEventListener('mousemove', (e) => {
+            const eyes = document.querySelectorAll('.eye');
+            eyes.forEach(eye => {
+                const rect = eye.getBoundingClientRect();
+                const eyeX = rect.left + rect.width / 2;
+                const eyeY = rect.top + rect.height / 2;
+                
+                const deltaX = e.clientX - eyeX;
+                const deltaY = e.clientY - eyeY;
+                
+                const angle = Math.atan2(deltaY, deltaX);
+                const distance = Math.min(10, Math.sqrt(deltaX * deltaX + deltaY * deltaY) / 20);
+                
+                const pupil = eye.querySelector('.pupil');
+                const highlight = eye.querySelector('.highlight');
+                
+                const pupilX = 10 + Math.cos(angle) * distance;
+                const pupilY = 20 + Math.sin(angle) * distance;
+                
+                pupil.style.left = pupilX + 'px';
+                pupil.style.top = pupilY + 'px';
+                highlight.style.left = (pupilX + 12) + 'px';
+                highlight.style.top = (pupilY + 4) + 'px';
+            });
+        });
+    </script>
+</body>
+</html>
